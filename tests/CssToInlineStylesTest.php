@@ -222,6 +222,17 @@ EOF;
         $this->assertCorrectConversion($expected, $html, $css);
     }
 
+    public function testCssArgumentIsAppliedAfterStyleTags(): void
+    {
+        $html = '<style>a { margin: 0; } p { color: red; }</style><p>foo</p>';
+        $css = 'p { color: blue; }';
+
+        $this->assertStringContainsString(
+            '<p style="color: blue;">foo</p>',
+            $this->cssToInlineStyles->convert($html, $css)
+        );
+    }
+
     public function testInvalidSelector(): void
     {
         $html = "<p></p>";

@@ -136,7 +136,12 @@ class Processor
      */
     public function convertArrayToObjects(array $rules, array $objects = array())
     {
+        // the new rules come after the existing ones in the cascade
         $order = 1;
+        foreach ($objects as $object) {
+            $order = max($order, $object->getOrder() + 1);
+        }
+
         foreach ($rules as $rule) {
             $objects = array_merge($objects, $this->convertToObjects($rule, $order));
             $order++;
