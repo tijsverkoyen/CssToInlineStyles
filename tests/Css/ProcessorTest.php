@@ -139,6 +139,34 @@ EOF;
         $this->assertEquals(1, $rules[0]->getOrder());
     }
 
+    /**
+     * @dataProvider provideImports
+     */
+    public function testImportsAreRemoved(string $import): void
+    {
+        $rules = $this->processor->getRules($import . "\np { color: red; }\na { color: blue; }");
+
+        $this->assertCount(2, $rules);
+        $this->assertEquals('p', $rules[0]->getSelector());
+        $this->assertEquals('a', $rules[1]->getSelector());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideImports(): iterable
+    {
+        yield 'double-quoted URL' => array('@import url("fonts.css");');
+        yield 'single-quoted URL' => array("@import url('fonts.css');");
+        yield 'unquoted URL' => array('@import url(fonts.css);');
+        yield 'string' => array('@import "fonts.css";');
+        yield 'URL with semicolons' => array("@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');");
+        yield 'unquoted URL with semicolons' => array('@import url(https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap);');
+        yield 'media query' => array('@import url("fonts.css") screen and (min-width: 600px);');
+        yield 'multiple imports' => array("@import 'a.css';\n@IMPORT 'b.css';");
+        yield 'import in a comment' => array("/* don't @import \"fonts.css */");
+    }
+
     public function testSimpleStyleTagsInHtml(): void
     {
         $expected = 'p { color: #F00; }' . "\n";

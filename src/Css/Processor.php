@@ -63,6 +63,8 @@ class Processor
         $css = str_replace(array("\t"), ' ', $css);
         $css = str_replace('"', '\'', $css);
         $css = preg_replace('|/\*.*?\*/|', '', $css) ?? $css;
+        // remove imports, the URL can contain semicolons
+        $css = preg_replace('/@import\s*+(?:url\(\s*+(?:\'[^\']*+\'|[^\')]*+)\s*+\)|\'[^\']*+\')[^;{}]*+;/i', '', $css) ?? $css;
         $css = preg_replace('/\s\s++/', ' ', $css) ?? $css;
         $css = trim($css);
 
