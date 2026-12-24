@@ -42,6 +42,19 @@ EOF;
         $this->assertEquals(1, $rules[0]->getOrder());
     }
 
+    public function testRulesAreOrderedAfterExistingRules(): void
+    {
+        $existingRules = $this->processor->getRules('a { margin: 0; } p { color: red; }');
+        $rules = $this->processor->getRules('p { color: blue; } a { margin: 1px; }', $existingRules);
+
+        $orders = array();
+        foreach ($rules as $rule) {
+            $orders[] = $rule->getOrder();
+        }
+
+        $this->assertSame(array(1, 2, 3, 4), $orders);
+    }
+
     public function testCssWithComments(): void
     {
         $css = <<<CSS
