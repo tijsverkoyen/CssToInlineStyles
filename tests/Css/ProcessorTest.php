@@ -264,4 +264,21 @@ EOF
             )
         );
     }
+
+    public function testConditionalRulesAreRemoved(): void
+    {
+        $css = <<<CSS
+@media(max-width: 600px) { a { color: red; } p { color: red; } }
+@supports (display: grid) {
+    @media screen { a { color: red; } }
+    p { display: grid; }
+}
+h1 { color: green; }
+CSS;
+
+        $rules = $this->processor->getRules($css);
+
+        $this->assertCount(1, $rules);
+        $this->assertEquals('h1', $rules[0]->getSelector());
+    }
 }

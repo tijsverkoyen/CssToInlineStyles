@@ -56,8 +56,8 @@ class Processor
     {
         // remove charset
         $css = preg_replace('/@charset "[^"]++";/', '', $css) ?? $css;
-        // remove media queries
-        $css = preg_replace('/@media [^{]*+{([^{}]++|{[^{}]*+})*+}/', '', $css) ?? $css;
+        // remove media queries and feature queries
+        $css = preg_replace('/@(?:media|supports)\b[^{]*+({(?:[^{}]++|(?1))*+})/', '', $css) ?? $css;
 
         $css = str_replace(array("\r", "\n"), '', $css);
         $css = str_replace(array("\t"), ' ', $css);
